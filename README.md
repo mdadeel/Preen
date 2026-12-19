@@ -105,8 +105,8 @@ To build a Debian package from a checkout with `dpkg-deb` installed:
 
 ```bash
 ./packaging/build_deb.sh
-# Install the versioned file reported by the builder, for example:
-sudo apt install ./dist/preen_0.5.0_all.deb
+# Replace VERSION with the version reported by the builder:
+sudo apt install ./dist/preen_VERSION_all.deb
 ```
 
 To build the x86-64 AppImage, run `./packaging/build_appimage.sh`; the builder
@@ -124,8 +124,9 @@ From a checkout, install any Preen AppImage with a menu entry and launcher
 icon — and remove it again the same way:
 
 ```bash
-./packaging/install_appimage.sh Preen-0.5.0-x86_64.AppImage    # per-user, no root
-sudo ./packaging/install_appimage.sh Preen-0.5.0-x86_64.AppImage --system
+# Replace VERSION with the version reported by the builder:
+./packaging/install_appimage.sh Preen-VERSION-x86_64.AppImage
+sudo ./packaging/install_appimage.sh Preen-VERSION-x86_64.AppImage --system
 ./packaging/uninstall_appimage.sh                              # add --system or --purge as needed
 ```
 
