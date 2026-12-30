@@ -14,7 +14,7 @@ import shlex
 from typing import Optional
 
 from . import utils
-from .utils import fail, ok, run_cmd
+from .utils import Outcome, fail, ok, run_cmd
 
 SERVICE_PATH = "/etc/systemd/system/preen-maintenance.service"
 TIMER_PATH = "/etc/systemd/system/preen-maintenance.timer"

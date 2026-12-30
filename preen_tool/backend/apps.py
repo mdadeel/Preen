@@ -76,7 +76,7 @@ def load_apps() -> Dict[str, List[Dict]]:
                     raise ValueError("apps.json must be an object")
                 _catalog_cache = data
             except (OSError, ValueError) as exc:
-                raise RuntimeError("Cannot read app catalogue {}: {}".format(APPS_JSON, exc))
+                raise RuntimeError("Cannot read app catalogue {}: {}".format(APPS_JSON, exc)) from exc
         return _catalog_cache
 
 

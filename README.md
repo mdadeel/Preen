@@ -109,10 +109,13 @@ To build a Debian package from a checkout with `dpkg-deb` installed:
 sudo apt install ./dist/preen_VERSION_all.deb
 ```
 
-To build the x86-64 AppImage, run `./packaging/build_appimage.sh`; the builder
-may download `appimagetool` without checksum verification, and that tool may
-fetch an unverified runtime. Prefer a trusted, pre-verified appimagetool
-AppImage supplied through `APPIMAGETOOL` and verify its runtime. Preen's
+To build the x86-64 AppImage, run `./packaging/build_appimage.sh`. Without
+`APPIMAGETOOL`, the builder downloads only the pinned `appimagetool` release
+and refuses to run it unless its SHA-256 matches the value in the script; until
+a release and checksum are pinned there, it asks for `APPIMAGETOOL` instead.
+That tool may still fetch an unverified runtime, so prefer a trusted,
+pre-verified appimagetool AppImage supplied through `APPIMAGETOOL` and verify
+its runtime. Preen's
 AppImage uses the host's Python, GTK and PyGObject rather than bundling them.
 A Python virtual environment with `--system-site-packages` can also be used for
 an editable install; see the

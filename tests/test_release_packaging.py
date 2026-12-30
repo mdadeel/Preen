@@ -1,6 +1,7 @@
 """Release version and AppImage builder regression tests."""
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import os
 import re
@@ -70,6 +71,72 @@ class AppImageBuilderTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("APPIMAGETOOL is not executable", result.stderr)
         self.assertNotIn("Downloading appimagetool", result.stdout)
+
+
+    # --- pinned appimagetool download (no network: curl is a fake) ---
+    def run_builder_with_fake_download(self, payload, release=None, sha256=None):
+        """Run the builder without APPIMAGETOOL, with a fake curl on PATH.
+
+        The fake curl records its arguments and writes *payload* to the -o
+        path. *release* and *sha256*, when given, replace the pinned values
+        in the copied script only.
+        """
+        script = self.checkout / "packaging" / "build_appimage.sh"
+        text = script.read_text(encoding="utf-8")
+        if release is not None:
+            text = text.replace('APPIMAGETOOL_RELEASE="UNPINNED"',
+                                'APPIMAGETOOL_RELEASE="{}"'.format(release))
+        if sha256 is not None:
+            text = text.replace('APPIMAGETOOL_SHA256="UNSET"',
+                                'APPIMAGETOOL_SHA256="{}"'.format(sha256))
+        script.write_text(text, encoding="utf-8")
+        fake_bin = self.root / "bin"
+        fake_bin.mkdir()
+        payload_file = self.root / "payload"
+        payload_file.write_bytes(payload)
+        self.curl_log = self.root / "curl.log"
+        curl = fake_bin / "curl"
+        curl.write_text(
+            "#!/bin/sh\n"
+            "printf '%s\\n' \"$*\" >> {log}\n"
+            "while [ $# -gt 0 ]; do\n"
+            "  if [ \"$1\" = -o ]; then cp {payload} \"$2\"; shift; fi\n"
+            "  shift\n"
+            "done\n".format(log=shlex.quote(str(self.curl_log)),
+                             payload=shlex.quote(str(payload_file))),
+            encoding="utf-8")
+        curl.chmod(0o755)
+        env = os.environ.copy()
+        env.pop("APPIMAGETOOL", None)
+        env["PATH"] = str(fake_bin) + os.pathsep + env.get("PATH", "")
+        return subprocess.run(["bash", "packaging/build_appimage.sh"], cwd=self.checkout,
+                              env=env, text=True, capture_output=True, timeout=30)
+
+    def test_unpinned_appimagetool_is_never_downloaded(self):
+        result = self.run_builder_with_fake_download(b"#!/bin/sh\nexit 0\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("appimagetool is not pinned", result.stderr)
+        self.assertFalse(self.curl_log.exists(), "curl must not run while unpinned")
+
+    def test_download_with_a_wrong_checksum_is_never_run(self):
+        marker = self.root / "tool-ran"
+        payload = "#!/bin/sh\ntouch {}\n".format(shlex.quote(str(marker))).encode()
+        other = hashlib.sha256(b"a different file").hexdigest()
+        result = self.run_builder_with_fake_download(payload, release="1.2.3", sha256=other)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("checksum mismatch", result.stderr)
+        self.assertFalse(marker.exists(), "an unverified download was executed")
+
+    def test_download_with_the_pinned_checksum_is_used(self):
+        payload = b"#!/bin/sh\nexit 0\n"
+        result = self.run_builder_with_fake_download(
+            payload, release="1.2.3", sha256=hashlib.sha256(payload).hexdigest())
+        # The verified stub ran and produced nothing, so the build fails later.
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("checksum mismatch", result.stderr)
+        self.assertIn("did not create an executable artifact", result.stderr)
+        self.assertIn("/releases/download/1.2.3/appimagetool-x86_64.AppImage",
+                      self.curl_log.read_text(encoding="utf-8"))
 
 
 class ReleaseBuilderTests(unittest.TestCase):

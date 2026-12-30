@@ -769,7 +769,7 @@ class MainWindow(Gtk.ApplicationWindow):
 
         self.wizard_stack = Gtk.Stack()
         self.wizard_stack.set_vexpand(True)
-        for name, (card, inner) in (
+        for name, (card, _inner) in (
                 ("welcome", self._wizard_welcome_step()),
                 ("updates", self._wizard_updates_step()),
                 ("drivers", self._wizard_drivers_step()),

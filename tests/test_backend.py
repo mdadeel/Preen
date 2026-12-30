@@ -782,6 +782,29 @@ class BackendTestCase(unittest.TestCase):
         with mock.patch.object(utils, "has_command", return_value=False):
             self.assertFalse(utils.flathub_present())
 
+    def test_ensure_flathub_without_mutate_never_adds_the_remote(self):
+        self.fake.update(flathub=False)
+        for simulate in (False, True):
+            utils.set_simulate(simulate)
+            self.assertFalse(utils.ensure_flathub(log=self.log, mutate=False))
+            self.assertEqual(
+                [c for c in self.fake.commands() if c["args"][:1] == ["remote-add"]], [])
+        utils.set_simulate(False)
+        self.fake.update(flathub=True)
+        self.assertTrue(utils.ensure_flathub(log=self.log, mutate=False))
+
+    def test_ensure_flathub_adds_the_remote_only_when_mutating(self):
+        self.fake.update(flathub=False)
+        utils.set_simulate(True)
+        self.assertTrue(utils.ensure_flathub(log=self.log))
+        self.assertEqual(
+            [c for c in self.fake.commands() if c["args"][:1] == ["remote-add"]], [])
+        self.assertIn("remote-add", self.log.text())
+        utils.set_simulate(False)
+        self.assertTrue(utils.ensure_flathub(log=self.log))
+        self.assertTrue(
+            any(c["args"][:1] == ["remote-add"] for c in self.fake.commands()))
+
     def test_config_export_import_roundtrip_with_symlinks_present(self):
         """An exported archive must always be restorable by this same tool."""
         (self.config_dir / "settings.ini").write_text("original\n", encoding="utf-8")
@@ -954,6 +977,20 @@ class BackendTestCase(unittest.TestCase):
         self.assertGreater(report["catalog_entries"], 40)
         self.assertTrue(any(row["name"] == "Installed package layout"
                             and row["status"] == "ok" for row in report["capabilities"]))
+
+    def test_doctor_reports_simulate_enabled_by_flag(self):
+        # --simulate sets the process-wide flag, not the environment variable;
+        # the doctor report must still say Simulate is on.
+        import contextlib
+        import json
+
+        os.environ.pop(utils.SIMULATE_ENV, None)
+        self.assertFalse(cli.collect_report()["simulate"])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(app.main(["--simulate", "--doctor", "--json"]), 0)
+        self.assertTrue(json.loads(out.getvalue())["simulate"])
+        self.assertTrue(cli.collect_report()["simulate"])
 
     def test_feature_warnings_explain_missing_tools_in_plain_language(self):
         with mock.patch.object(dashboard, "has_command", return_value=False):

@@ -1,5 +1,4 @@
 """Tests for preen_tool.backend.kernels (old-kernel cleanup)."""
-import os
 import unittest
 from unittest import mock
 

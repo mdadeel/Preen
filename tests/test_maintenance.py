@@ -98,6 +98,13 @@ class MaintenanceTest(unittest.TestCase):
         self.assertIn("OnCalendar=*-*-* 12:00:00", self.log.text())
         self.assertEqual(self.fake.mutating_commands(), [])
 
+    def test_set_schedule_annotations_resolve(self):
+        # The return annotation named Outcome without importing it.
+        import typing
+
+        hints = typing.get_type_hints(maintenance.set_schedule)
+        self.assertIs(hints["return"], utils.Outcome)
+
 
 if __name__ == "__main__":
     unittest.main()

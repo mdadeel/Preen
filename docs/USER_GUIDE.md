@@ -43,9 +43,10 @@ preen --simulate
 ### Option C: Build an AppImage
 
 On x86-64 Linux, `./packaging/build_appimage.sh` builds an AppImage from a
-checkout. It needs the host's Python, GTK and PyGObject, and may download
-`appimagetool` without verifying its checksum; the tool may also fetch its
-runtime. Prefer a trusted pre-verified appimagetool AppImage supplied through
+checkout. It needs the host's Python, GTK and PyGObject. Without
+`APPIMAGETOOL` it downloads the pinned `appimagetool` release and checks its
+SHA-256 before running it; the tool may also fetch its runtime. Prefer a
+trusted pre-verified appimagetool AppImage supplied through
 `APPIMAGETOOL` and verify its runtime. The builder checks the result's header
 and version; the file is in `dist/`.
 

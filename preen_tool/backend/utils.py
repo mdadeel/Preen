@@ -493,8 +493,8 @@ def safe_tar_members(tar, strip_prefixes: Sequence[str] = ()) -> Tuple[List, Lis
 def flathub_present(log=None) -> bool:
     """Read-only check whether a flathub remote is already configured.
 
-    ``ensure_flathub(mutate=False)`` cannot serve as this check: when the
-    remote is missing it returns True after merely simulating the add.
+    ``ensure_flathub(mutate=False)`` gives the same answer, but this name
+    states the intent and never logs an add.
     """
     if not has_command("flatpak"):
         return False
@@ -505,7 +505,11 @@ def flathub_present(log=None) -> bool:
 
 
 def ensure_flathub(log=None, mutate: bool = True) -> bool:
-    """Make sure a flathub remote exists. Tries system scope, then user scope."""
+    """Make sure a flathub remote exists. Tries system scope, then user scope.
+
+    With ``mutate=False`` nothing is changed: the call only reports whether
+    the remote is already configured and never spawns ``remote-add``.
+    """
     if not has_command("flatpak"):
         if log:
             log.append("[flatpak] not installed; skipping flathub setup\n")
@@ -513,10 +517,13 @@ def ensure_flathub(log=None, mutate: bool = True) -> bool:
     result = run_cmd(["flatpak", "remotes", "--columns=name"], log=log)
     if result.ok and any(line.strip() == "flathub" for line in result.out.splitlines()):
         return True
-    if not mutate or is_simulate():
+    if not mutate:
+        # The remote is missing and the caller asked for no changes.
+        return False
+    if is_simulate():
         run_cmd(["flatpak", "remote-add", "--if-not-exists", "flathub",
                  "https://flathub.org/repo/flathub.flatpakrepo"],
-                mutate=mutate, log=log)
+                mutate=True, log=log)
         return True
     system = run_cmd(["flatpak", "remote-add", "--if-not-exists", "flathub",
                       "https://flathub.org/repo/flathub.flatpakrepo"],

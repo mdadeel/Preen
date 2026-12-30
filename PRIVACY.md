@@ -48,7 +48,8 @@ repositories. Preen may ask Flatpak to set up the Flathub remote when installing
 Flatpak apps. Your distribution, repositories, Flathub, DNS provider, network
 operator and other external tools may receive information such as your IP
 address and requested packages under their own policies. The AppImage build
-script may download `appimagetool` if it is not already available.
+script may download the pinned `appimagetool` release from GitHub if no
+`APPIMAGETOOL` is given.
 
 If you visit this project's GitHub repository, download releases or open an
 issue, GitHub processes information under the

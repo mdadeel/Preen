@@ -154,6 +154,11 @@ class ListDownloadsTest(AppImagesTestBase):
 
 
 class InstallTest(AppImagesTestBase):
+    def test_install_adds_only_the_owner_execute_bit_to_the_original(self):
+        os.chmod(self.stub_path, 0o640)
+        self.assertTrue(appimages.install_appimage(self.stub_path).ok)
+        self.assertEqual(stat.S_IMODE(os.stat(self.stub_path).st_mode), 0o740)
+
     def test_installs_appimage_entry_and_icon(self):
         outcome = appimages.install_appimage(self.stub_path)
         self.assertTrue(outcome.ok, outcome.message)
@@ -366,6 +371,13 @@ class RightClickIntegrationTest(AppImagesTestBase):
             import time
             time.sleep(0.05)
         self.assertTrue(os.path.isfile(marker), "stub AppImage never ran")
+
+    def test_run_appimage_adds_only_the_owner_execute_bit(self):
+        marker = os.path.join(self.downloads, "launched.marker")
+        path = self._launcher_stub(marker)
+        os.chmod(path, 0o640)
+        self.assertTrue(appimages.run_appimage(path).ok)
+        self.assertEqual(stat.S_IMODE(os.stat(path).st_mode), 0o740)
 
     def test_run_appimage_rejects_missing_files(self):
         self.assertFalse(appimages.run_appimage(
