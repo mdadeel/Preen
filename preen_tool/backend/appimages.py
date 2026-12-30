@@ -352,9 +352,10 @@ def install_appimage(path: str, log=None) -> utils.Outcome:
         return utils.ok("Would install {} with a menu entry and icon.".format(name_hint))
 
     # The AppImage must be executable for the embedded runtime to extract and
-    # for the menu entry to launch it at all.
+    # for the menu entry to launch it at all. Only the owner bit is added: the
+    # original stays as private as the user left it.
     try:
-        os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR)
     except OSError as exc:
         return utils.fail("Could not make {} executable: {}".format(name_hint, exc))
 
@@ -553,7 +554,8 @@ def run_appimage(path: str, log=None) -> utils.Outcome:
     if utils.is_simulate():
         return utils.ok("Would run {}.".format(os.path.basename(path)))
     try:
-        os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        # Only the user who runs it needs the execute bit.
+        os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR)
         subprocess.Popen([path], stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError as exc:
