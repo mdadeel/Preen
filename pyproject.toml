@@ -39,7 +39,7 @@ preen = "preen_tool.app:main"
 zorin-optimizer = "preen_tool.app:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "build>=0.10"]
+dev = ["pytest>=7", "build>=0.10", "ruff>=0.5"]
 
 [tool.setuptools.packages.find]
 # Discover every package so the shipped wheel/.deb always contains backend/.
@@ -52,3 +52,11 @@ preen_tool = ["config/*.json", "assets/*.png", "assets/*.svg", "assets/brand/*.p
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.ruff]
+# Matches requires-python so ruff never suggests newer-only syntax.
+target-version = "py38"
+
+[tool.ruff.lint]
+# Pyflakes, the error-level pycodestyle rules and bugbear: real bugs, not style.
+select = ["E4", "E7", "E9", "F", "B"]

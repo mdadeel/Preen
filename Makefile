@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup run simulate doctor check test lint wheel deb appimage install-appimage uninstall-appimage clean install-dev
+.PHONY: help setup run simulate doctor check test lint ruff wheel deb appimage install-appimage uninstall-appimage clean install-dev
 
 PYTHON ?= python3
 
@@ -33,6 +33,9 @@ test:  ## Run the full regression suite (no root/GTK/network needed)
 
 lint:  ## Syntax-check every Python file
 	$(PYTHON) -m compileall -q preen_tool tests
+
+ruff:  ## Static checks with ruff (install it with make install-dev)
+	$(PYTHON) -m ruff check preen_tool tests
 
 wheel: check test  ## Build a wheel after validating the catalogue and tests
 	$(PYTHON) -m pip wheel . --no-deps -w dist

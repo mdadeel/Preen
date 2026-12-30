@@ -13,6 +13,7 @@ make doctor      # headless installation/dependency report
 make check       # validate apps.json / presets.json
 make test        # python3 -m unittest discover -s tests -v
 make lint        # python3 -m compileall -q preen_tool tests
+make ruff        # ruff check preen_tool tests (after make install-dev)
 make wheel       # check + test + build wheel
 make deb         # check + test + dpkg-buildpackage
 make clean       # remove generated artefacts
