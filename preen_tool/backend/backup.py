@@ -11,10 +11,10 @@ import tarfile
 import time
 from typing import Optional
 
-_SNAPSHOT_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}$")
-
 from . import utils
 from .utils import Outcome, fail, has_command, is_simulate, ok, run_cmd
+
+_SNAPSHOT_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}$")
 
 CONFIG_DIR = os.path.expanduser("~/.config")
 SKIP_DIR_NAMES = {"Cache", "cache", "CachedData", "GPUCache", "ShaderCache", "Crash Reports"}

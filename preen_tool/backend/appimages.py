@@ -267,14 +267,13 @@ def list_downloads(warnings=None, log=None) -> List[Dict]:
         except OSError:
             continue
         stem = os.path.splitext(os.path.basename(path))[0]
-        app_name, version, icon_key = stem, _version_from_filename(path), ""
+        app_name, version = stem, _version_from_filename(path)
         if _is_type2_appimage(path):
             tmpdir = tempfile.mkdtemp(prefix="preen-scan-")
             try:
                 info, _hits = _embedded_entry(path, tmpdir)
                 if info:
                     app_name = str(info["name"]) or stem
-                    icon_key = str(info["icon"])
                     embedded_version = str(info["x_appimage_version"] or "")
                     version = embedded_version or version
             finally:
