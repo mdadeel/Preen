@@ -18,6 +18,22 @@ All notable changes to this project are documented here. Format follows
 
 - The first-launch welcome notice moved into the wizard's first step; the
   wizard replaces the notice as the one-shot first-run experience.
+- CI now runs ruff and tests every Python version from 3.8 to 3.13 with a
+  read-only token; it no longer installs GTK or xvfb, which the tests never
+  used. `make ruff` runs the same check locally.
+
+### Fixed
+
+- `preen --simulate --doctor` now reports Simulate as on.
+- Asking the Flathub helper not to change anything no longer adds the remote.
+
+### Security
+
+- Running or installing an AppImage adds the execute bit for its owner only,
+  not for group and others.
+- The AppImage builder no longer runs an unverified `appimagetool`: it
+  downloads only a pinned release and checks its SHA-256 first, and refuses to
+  download until a release and checksum are pinned.
 
 ## [0.7.2] - 2026-11-07
 
