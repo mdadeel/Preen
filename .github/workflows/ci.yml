@@ -45,11 +45,11 @@ jobs:
       fail-fast: false
       matrix:
         # pyproject.toml declares requires-python >= 3.8, so test that whole
-        # range. 3.8 stays on ubuntu-22.04 because setup-python may not offer
-        # 3.8 on newer runner images.
+        # range. 3.8 and 3.9 stay on ubuntu-22.04 because setup-python no longer
+        # offers them on the newer ubuntu-latest image.
         include:
           - { python-version: "3.8", os: ubuntu-22.04, experimental: false }
-          - { python-version: "3.9", os: ubuntu-latest, experimental: false }
+          - { python-version: "3.9", os: ubuntu-22.04, experimental: false }
           - { python-version: "3.10", os: ubuntu-latest, experimental: false }
           - { python-version: "3.11", os: ubuntu-latest, experimental: false }
           - { python-version: "3.12", os: ubuntu-latest, experimental: false }
