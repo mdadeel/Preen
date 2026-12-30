@@ -26,9 +26,11 @@ The script checks version consistency and source-tree identity, then creates:
 - `SHA256SUMS` for the files actually built.
 
 The Debian package and AppImage use the host's system tools; the AppImage also
-requires host Python, GTK 3 and PyGObject. The AppImage builder may download
-`appimagetool` without verifying its checksum if `APPIMAGETOOL` is not set;
-the tool may also download a runtime that Preen does not verify. For a release,
+requires host Python, GTK 3 and PyGObject. If `APPIMAGETOOL` is not set, the
+AppImage builder downloads the `appimagetool` release pinned in
+`packaging/build_appimage.sh` and refuses to run it unless its SHA-256 matches
+the pinned value; with no pin it stops and asks for `APPIMAGETOOL`. The tool
+may also download a runtime that Preen does not verify. For a release,
 provide a trusted pre-verified tool and verify its runtime in a controlled build
 environment. A successful CLI smoke test is not a live desktop, polkit or
 package-manager test.

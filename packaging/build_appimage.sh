@@ -7,21 +7,43 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 VERSION=$(python3 -c "import sys; sys.path.insert(0,'.'); import preen_tool; print(preen_tool.__version__)")
-TOOL=${APPIMAGETOOL:-/tmp/appimagetool-x86_64.AppImage}
+
+# Pinned appimagetool, used only when APPIMAGETOOL is not set. The download is
+# checked against APPIMAGETOOL_SHA256 before it is made executable or run.
+# OWNER: set APPIMAGETOOL_RELEASE to a tagged release from
+# https://github.com/AppImage/appimagetool/releases (never "continuous") and
+# APPIMAGETOOL_SHA256 to the SHA-256 of that release's
+# appimagetool-x86_64.AppImage, verified out of band. Until both are set, the
+# builder refuses to download and asks for a trusted APPIMAGETOOL instead.
+APPIMAGETOOL_RELEASE="UNPINNED"
+APPIMAGETOOL_SHA256="UNSET"
+
 APPDIR=$(mktemp -d)
 OUTPUT_DIR=$(mktemp -d)
 trap 'rm -rf "$APPDIR" "$OUTPUT_DIR"' EXIT
 
-if [ ! -x "$TOOL" ]; then
-  if [ -n "${APPIMAGETOOL:-}" ]; then
+if [ -n "${APPIMAGETOOL:-}" ]; then
+  TOOL=$APPIMAGETOOL
+  if [ ! -x "$TOOL" ]; then
     echo "APPIMAGETOOL is not executable: $TOOL" >&2
     exit 1
   fi
-  echo "Downloading appimagetool without checksum verification; prefer a trusted APPIMAGETOOL."
+else
+  if [ "$APPIMAGETOOL_RELEASE" = "UNPINNED" ] || [ "$APPIMAGETOOL_RELEASE" = "continuous" ] || \
+      ! [[ "$APPIMAGETOOL_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+    echo "appimagetool is not pinned: set APPIMAGETOOL_RELEASE and APPIMAGETOOL_SHA256" \
+      "in packaging/build_appimage.sh, or pass a trusted APPIMAGETOOL=/path/to/appimagetool." >&2
+    exit 1
+  fi
+  echo "Downloading appimagetool $APPIMAGETOOL_RELEASE and verifying its SHA-256."
   DOWNLOAD="$OUTPUT_DIR/appimagetool-x86_64.AppImage"
   curl --fail --location --silent --show-error -o "$DOWNLOAD" \
-    https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-  chmod +x "$DOWNLOAD"
+    "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_RELEASE}/appimagetool-x86_64.AppImage"
+  if ! printf '%s  %s\n' "$APPIMAGETOOL_SHA256" "$DOWNLOAD" | sha256sum --check --strict --quiet -; then
+    echo "appimagetool checksum mismatch; refusing to run the download." >&2
+    exit 1
+  fi
+  chmod u+x "$DOWNLOAD"
   TOOL=$DOWNLOAD
 fi
 
