@@ -9,13 +9,13 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
-import os
 import sys
 from typing import Dict, List
 
 from . import __version__
 from .backend import apps as apps_backend
 from .backend import dashboard
+from .backend import utils
 
 
 def _capability_rows() -> List[Dict[str, str]]:
@@ -68,7 +68,7 @@ def collect_report() -> Dict:
             warnings.append(text)
     return {
         "version": __version__,
-        "simulate": os.environ.get("ZOPTIM_SIMULATE") == "1",
+        "simulate": utils.is_simulate(),
         "catalog": apps_backend.APPS_JSON,
         "catalog_entries": len(apps_backend.all_apps()),
         "presets": len(apps_backend.load_presets()),

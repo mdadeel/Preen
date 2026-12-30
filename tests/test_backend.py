@@ -955,6 +955,20 @@ class BackendTestCase(unittest.TestCase):
         self.assertTrue(any(row["name"] == "Installed package layout"
                             and row["status"] == "ok" for row in report["capabilities"]))
 
+    def test_doctor_reports_simulate_enabled_by_flag(self):
+        # --simulate sets the process-wide flag, not the environment variable;
+        # the doctor report must still say Simulate is on.
+        import contextlib
+        import json
+
+        os.environ.pop(utils.SIMULATE_ENV, None)
+        self.assertFalse(cli.collect_report()["simulate"])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(app.main(["--simulate", "--doctor", "--json"]), 0)
+        self.assertTrue(json.loads(out.getvalue())["simulate"])
+        self.assertTrue(cli.collect_report()["simulate"])
+
     def test_feature_warnings_explain_missing_tools_in_plain_language(self):
         with mock.patch.object(dashboard, "has_command", return_value=False):
             warnings = dashboard.feature_warnings()
