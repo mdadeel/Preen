@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -57,7 +57,7 @@ jobs:
           # Not yet verified locally; reported without blocking the run.
           - { python-version: "3.14", os: ubuntu-latest, experimental: true }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       # The suite stubs gi.repository and needs no GTK, display or xvfb. It
