@@ -782,6 +782,29 @@ class BackendTestCase(unittest.TestCase):
         with mock.patch.object(utils, "has_command", return_value=False):
             self.assertFalse(utils.flathub_present())
 
+    def test_ensure_flathub_without_mutate_never_adds_the_remote(self):
+        self.fake.update(flathub=False)
+        for simulate in (False, True):
+            utils.set_simulate(simulate)
+            self.assertFalse(utils.ensure_flathub(log=self.log, mutate=False))
+            self.assertEqual(
+                [c for c in self.fake.commands() if c["args"][:1] == ["remote-add"]], [])
+        utils.set_simulate(False)
+        self.fake.update(flathub=True)
+        self.assertTrue(utils.ensure_flathub(log=self.log, mutate=False))
+
+    def test_ensure_flathub_adds_the_remote_only_when_mutating(self):
+        self.fake.update(flathub=False)
+        utils.set_simulate(True)
+        self.assertTrue(utils.ensure_flathub(log=self.log))
+        self.assertEqual(
+            [c for c in self.fake.commands() if c["args"][:1] == ["remote-add"]], [])
+        self.assertIn("remote-add", self.log.text())
+        utils.set_simulate(False)
+        self.assertTrue(utils.ensure_flathub(log=self.log))
+        self.assertTrue(
+            any(c["args"][:1] == ["remote-add"] for c in self.fake.commands()))
+
     def test_config_export_import_roundtrip_with_symlinks_present(self):
         """An exported archive must always be restorable by this same tool."""
         (self.config_dir / "settings.ini").write_text("original\n", encoding="utf-8")
